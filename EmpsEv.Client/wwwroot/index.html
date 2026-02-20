@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>EmpsEv.Client</title>
+    <base href="/" />
+    <link rel="stylesheet" href="css/bootstrap/bootstrap.min.css" />
+    <link rel="stylesheet" href="css/app.css" />
+    <link rel="icon" type="image/png" href="favicon.png" />
+    <link href="EmpsEv.Client.styles.css" rel="stylesheet" />
+    <!-- FontAwesome CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+          integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw=="
+          crossorigin="anonymous"
+          referrerpolicy="no-referrer" />
+    <style>
+
+        /* SVG Progress Container */
+        .loading-progress {
+            position: absolute;
+            width: 120px;
+            height: 120px;
+            transform: rotate(-90deg);
+            top: 50%;
+            left: 50%
+        }
+
+            /* Background Ring */
+            .loading-progress circle:first-child {
+                fill: none;
+                stroke: #e0e0e0;
+                stroke-width: 6;
+                position: absolute;
+                top: 50%;
+                left: 50%
+            }
+
+            /* Active Progress Ring with Pulse */
+            .loading-progress circle:last-child {
+                fill: none;
+                stroke: #007bff;
+                stroke-width: 6;
+                stroke-linecap: round;
+                stroke-dasharray: var(--blazor-load-percentage, 0%) 100%;
+                transition: stroke-dasharray 0.1s ease-in-out;
+                /* Applying the pulse animation */
+                animation: pulse-ring 2s infinite ease-in-out;
+                transform-origin: center;
+            }
+
+        /* Percentage Text below */
+        .loading-progress-text {
+            margin-top: 20px;
+            font-family: 'Segoe UI', sans-serif;
+            font-weight: 600;
+            color: #555;
+            letter-spacing: 0.5px;
+            position: absolute;
+            top: 54%;
+            left: 53%
+        }
+
+            .loading-progress-text::after {
+                content: var(--blazor-load-percentage-text, "");
+            }
+
+        /* The Subtle Pulse Animation */
+        @keyframes pulse-ring {
+            0% {
+                filter: drop-shadow(0 0 0px rgba(0, 123, 255, 0));
+                transform: scale(1);
+            }
+
+            50% {
+                /* Glow effect and very slight grow */
+                filter: drop-shadow(0 0 8px rgba(0, 123, 255, 0.4));
+                transform: scale(1.02);
+            }
+
+            100% {
+                filter: drop-shadow(0 0 0px rgba(0, 123, 255, 0));
+                transform: scale(1);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="app">
+        <svg class="loading-progress">
+            <circle r="40%" cx="50%" cy="50%" />
+            <circle r="40%" cx="50%" cy="50%" />
+        </svg>
+        <div class="loading-progress-text"></div>
+    </div>
+
+    <!--<div id="blazor-error-ui">
+        An unhandled error has occurred.
+        <a href="" class="reload">Reload</a>
+        <a class="dismiss">🗙</a>
+    </div>-->
+    <script src="_framework/blazor.webassembly.js"></script>
+</body>
+
+</html>

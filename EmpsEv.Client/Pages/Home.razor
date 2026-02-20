@@ -1,0 +1,1023 @@
+﻿@page "/"
+
+<PageTitle>Employee Evaluation System - Home</PageTitle>
+
+<div class="home-page">
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-6">
+                    <div class="hero-content">
+                        <h1 class="hero-title">Employee Evaluation System</h1>
+                        <p class="hero-subtitle">Streamline Performance Management & Foster Professional Growth</p>
+                        <p class="hero-description">
+                            A comprehensive platform designed to facilitate fair, transparent, and effective
+                            employee performance evaluations across your organization.
+                        </p>
+                        <AuthorizeView>
+                            <Authorized>
+                                <a href="/dashboard" class="btn btn-primary btn-lg">
+                                    <i class="fas fa-tachometer-alt me-2"></i>
+                                    Go to Dashboard
+                                </a>
+                            </Authorized>
+                            <NotAuthorized>
+                                <a href="/login" class="btn btn-primary btn-lg me-3">
+                                    <i class="fas fa-sign-in-alt me-2"></i>
+                                    Sign In
+                                </a>
+                                <a href="#features" class="btn btn-outline-light btn-lg">
+                                    <i class="fas fa-info-circle me-2"></i>
+                                    Learn More
+                                </a>
+                            </NotAuthorized>
+                        </AuthorizeView>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="hero-image">
+                        <div class="floating-cards">
+                            <div class="card card-1">
+                                <i class="fas fa-chart-line"></i>
+                                <span>Performance Analytics</span>
+                            </div>
+                            <div class="card card-2">
+                                <i class="fas fa-users"></i>
+                                <span>Team Management</span>
+                            </div>
+                            <div class="card card-3">
+                                <i class="fas fa-star"></i>
+                                <span>Fair Evaluation</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- System Overview -->
+    <section class="overview-section">
+        <div class="container">
+            <div class="section-header text-center mb-5">
+                <h2 class="section-title">How It Works</h2>
+                <p class="section-subtitle">A structured approach to performance management</p>
+            </div>
+            <div class="row g-4">
+                <div class="col-md-6 col-lg-3">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-clipboard-check"></i>
+                        </div>
+                        <h4 class="feature-title">Evaluate</h4>
+                        <p class="feature-description">
+                            Managers assess employee performance against predefined criteria and objectives
+                        </p>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-chart-bar"></i>
+                        </div>
+                        <h4 class="feature-title">Analyze</h4>
+                        <p class="feature-description">
+                            Performance data is analyzed to identify strengths and areas for improvement
+                        </p>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-comments"></i>
+                        </div>
+                        <h4 class="feature-title">Feedback</h4>
+                        <p class="feature-description">
+                            Constructive feedback is provided to guide employee development and growth
+                        </p>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-bullseye"></i>
+                        </div>
+                        <h4 class="feature-title">Improve</h4>
+                        <p class="feature-description">
+                            Actionable insights help employees enhance skills and achieve career goals
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- User Roles Section -->
+    <section class="roles-section" id="features">
+        <div class="container">
+            <div class="section-header text-center mb-5">
+                <h2 class="section-title">Role-Based Access</h2>
+                <p class="section-subtitle">Different roles, different responsibilities</p>
+            </div>
+            <div class="row g-4">
+                <!-- Admin Role -->
+                <div class="col-md-6 col-lg-3">
+                    <div class="role-card admin-role">
+                        <div class="role-header">
+                            <div class="role-icon">
+                                <i class="fas fa-users-cog"></i>
+                            </div>
+                            <div class="role-badge">System Admin</div>
+                        </div>
+                        <div class="role-body">
+                            <h4 class="role-title">Administrator</h4>
+                            <p class="role-description">
+                                Full system control with access to all features and user management
+                            </p>
+                            <ul class="role-features">
+                                <li><i class="fas fa-check-circle"></i> System configuration</li>
+                                <li><i class="fas fa-check-circle"></i> User management</li>
+                                <li><i class="fas fa-check-circle"></i> Access all dashboards</li>
+                                <li><i class="fas fa-check-circle"></i> Generate reports</li>
+                            </ul>
+                        </div>
+                        <div class="role-footer">
+                            <span class="role-access">Access Level: Full</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Department Manager Role -->
+                <div class="col-md-6 col-lg-3">
+                    <div class="role-card dept-role">
+                        <div class="role-header">
+                            <div class="role-icon">
+                                <i class="fas fa-building"></i>
+                            </div>
+                            <div class="role-badge">Department Head</div>
+                        </div>
+                        <div class="role-body">
+                            <h4 class="role-title">Department Manager</h4>
+                            <p class="role-description">
+                                Oversee department-wide performance and manage team leaders
+                            </p>
+                            <ul class="role-features">
+                                <li><i class="fas fa-check-circle"></i> Department dashboard</li>
+                                <li><i class="fas fa-check-circle"></i> Evaluate department employees</li>
+                                <li><i class="fas fa-check-circle"></i> Team leader oversight</li>
+                                <li><i class="fas fa-check-circle"></i> Department reports</li>
+                            </ul>
+                        </div>
+                        <div class="role-footer">
+                            <span class="role-access">Access Level: Department</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Team Manager Role -->
+                <div class="col-md-6 col-lg-3">
+                    <div class="role-card team-role">
+                        <div class="role-header">
+                            <div class="role-icon">
+                                <i class="fas fa-user-friends"></i>
+                            </div>
+                            <div class="role-badge">Team Leader</div>
+                        </div>
+                        <div class="role-body">
+                            <h4 class="role-title">Team Manager</h4>
+                            <p class="role-description">
+                                Direct supervision and evaluation of team members' performance
+                            </p>
+                            <ul class="role-features">
+                                <li><i class="fas fa-check-circle"></i> Team dashboard</li>
+                                <li><i class="fas fa-check-circle"></i> Evaluate team members</li>
+                                <li><i class="fas fa-check-circle"></i> Performance tracking</li>
+                                <li><i class="fas fa-check-circle"></i> Team analytics</li>
+                            </ul>
+                        </div>
+                        <div class="role-footer">
+                            <span class="role-access">Access Level: Team</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Employee Role -->
+                <div class="col-md-6 col-lg-3">
+                    <div class="role-card employee-role">
+                        <div class="role-header">
+                            <div class="role-icon">
+                                <i class="fas fa-user-tie"></i>
+                            </div>
+                            <div class="role-badge">Staff Member</div>
+                        </div>
+                        <div class="role-body">
+                            <h4 class="role-title">Employee</h4>
+                            <p class="role-description">
+                                View personal performance history and receive feedback
+                            </p>
+                            <ul class="role-features">
+                                <li><i class="fas fa-check-circle"></i> View evaluations</li>
+                                <li><i class="fas fa-check-circle"></i> Performance history</li>
+                                <li><i class="fas fa-check-circle"></i> Feedback review</li>
+                                <li><i class="fas fa-check-circle"></i> Progress tracking</li>
+                            </ul>
+                        </div>
+                        <div class="role-footer">
+                            <span class="role-access">Access Level: Personal</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Benefits Section -->
+    <section class="benefits-section">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-6">
+                    <div class="benefits-image">
+                        <div class="stats-card">
+                            <div class="stat-item">
+                                <div class="stat-number">360°</div>
+                                <div class="stat-label">Evaluation</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-number">Real-time</div>
+                                <div class="stat-label">Feedback</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-number">Data-driven</div>
+                                <div class="stat-label">Insights</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="benefits-content">
+                        <h2 class="section-title">Why Choose Our System?</h2>
+                        <div class="benefits-list">
+                            <div class="benefit-item">
+                                <div class="benefit-icon">
+                                    <i class="fas fa-shield-alt"></i>
+                                </div>
+                                <div class="benefit-text">
+                                    <h5>Secure & Confidential</h5>
+                                    <p>All evaluation data is securely stored with role-based access control</p>
+                                </div>
+                            </div>
+                            <div class="benefit-item">
+                                <div class="benefit-icon">
+                                    <i class="fas fa-balance-scale"></i>
+                                </div>
+                                <div class="benefit-text">
+                                    <h5>Fair & Transparent</h5>
+                                    <p>Standardized criteria ensure objective and consistent evaluations</p>
+                                </div>
+                            </div>
+                            <div class="benefit-item">
+                                <div class="benefit-icon">
+                                    <i class="fas fa-rocket"></i>
+                                </div>
+                                <div class="benefit-text">
+                                    <h5>Performance Growth</h5>
+                                    <p>Identify development areas and track improvement over time</p>
+                                </div>
+                            </div>
+                            <div class="benefit-item">
+                                <div class="benefit-icon">
+                                    <i class="fas fa-chart-pie"></i>
+                                </div>
+                                <div class="benefit-text">
+                                    <h5>Analytics & Reporting</h5>
+                                    <p>Comprehensive reports for informed decision-making</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="cta-section">
+        <div class="container">
+            <div class="cta-content text-center">
+                <h2 class="cta-title">Ready to Transform Your Performance Management?</h2>
+                <p class="cta-description">
+                    Join organizations that trust our system for fair, efficient, and effective employee evaluations
+                </p>
+                <AuthorizeView>
+                    <Authorized>
+                        <div class="cta-buttons">
+                            <a href="/dashboard" class="btn btn-light btn-lg">
+                                <i class="fas fa-tachometer-alt me-2"></i>
+                                Go to Dashboard
+                            </a>
+                            <a href="/profile" class="btn btn-outline-light btn-lg">
+                                <i class="fas fa-user-circle me-2"></i>
+                                View Profile
+                            </a>
+                        </div>
+                    </Authorized>
+                    <NotAuthorized>
+                        <div class="cta-buttons">
+                            <a href="/login" class="btn btn-light btn-lg">
+                                <i class="fas fa-sign-in-alt me-2"></i>
+                                Sign In Now
+                            </a>
+                            <a href="#features" class="btn btn-outline-light btn-lg">
+                                <i class="fas fa-play-circle me-2"></i>
+                                See Demo
+                            </a>
+                        </div>
+                    </NotAuthorized>
+                </AuthorizeView>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer Info -->
+    <footer class="home-footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="footer-brand">
+                        <i class="fas fa-chart-line"></i>
+                        <div>
+                            <h5>Employee Evaluation System</h5>
+                            <p class="mb-0">Performance Management Portal</p>
+                        </div>
+                    </div>
+                    <p class="footer-text">
+                        A comprehensive solution for fair and transparent employee performance evaluations
+                    </p>
+                </div>
+                <div class="col-md-6">
+                    <div class="footer-links">
+                        <div class="row">
+                            <div class="col-6">
+                                <h6>Quick Links</h6>
+                                <ul>
+                                    <li><a href="/">Home</a></li>
+                                    <li><a href="/login">Login</a></li>
+                                    <li><a href="/help">Help & Support</a></li>
+                                </ul>
+                            </div>
+                            <div class="col-6">
+                                <h6>Roles</h6>
+                                <ul>
+                                    <li><span class="text-muted">Administrator</span></li>
+                                    <li><span class="text-muted">Department Manager</span></li>
+                                    <li><span class="text-muted">Team Manager</span></li>
+                                    <li><span class="text-muted">Employee</span></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p class="mb-0">© @DateTime.Now.Year Employee Evaluation System. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+</div>
+
+<style>
+    /* Global Styles */
+    .home-page {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    /* Hero Section */
+    .hero-section {
+        background: linear-gradient(135deg, #007bff 0%, #6610f2 100%);
+        color: white;
+        padding: 5rem 0;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM34 90c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm56-76c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM12 86c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm28-65c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm23-11c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-6 60c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm29 22c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zM32 63c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm57-13c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-9-21c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM60 91c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM35 41c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM12 60c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2z' fill='%23ffffff' fill-opacity='0.05' fill-rule='evenodd'/%3E%3C/svg%3E");
+        }
+
+    .hero-title {
+        font-size: 3rem;
+        font-weight: 700;
+        margin-bottom: 1rem;
+        line-height: 1.2;
+    }
+
+    .hero-subtitle {
+        font-size: 1.5rem;
+        opacity: 0.9;
+        margin-bottom: 1.5rem;
+        font-weight: 300;
+    }
+
+    .hero-description {
+        font-size: 1.1rem;
+        margin-bottom: 2rem;
+        opacity: 0.9;
+        max-width: 600px;
+    }
+
+    .hero-image {
+        position: relative;
+        height: 300px;
+    }
+
+    .floating-cards {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+    }
+
+        .floating-cards .card {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            padding: 1.5rem;
+            text-align: center;
+            color: white;
+            width: 140px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+
+            .floating-cards .card:hover {
+                transform: translateY(-5px);
+            }
+
+            .floating-cards .card i {
+                font-size: 2rem;
+                margin-bottom: 0.5rem;
+                display: block;
+            }
+
+            .floating-cards .card span {
+                font-size: 0.9rem;
+                font-weight: 500;
+            }
+
+    .card-1 {
+        top: 20%;
+        left: 10%;
+        animation: float 6s ease-in-out infinite;
+    }
+
+    .card-2 {
+        top: 50%;
+        right: 15%;
+        animation: float 7s ease-in-out infinite 0.5s;
+    }
+
+    .card-3 {
+        bottom: 10%;
+        left: 30%;
+        animation: float 5.5s ease-in-out infinite 1s;
+    }
+
+    @@keyframes float {
+        0%, 100% {
+            transform: translateY(0);
+        }
+
+        50% {
+            transform: translateY(-10px);
+        }
+    }
+
+    /* Section Common */
+    .section-header {
+        margin-bottom: 3rem;
+    }
+
+    .section-title {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: #2c3e50;
+        margin-bottom: 0.5rem;
+    }
+
+    .section-subtitle {
+        font-size: 1.1rem;
+        color: #6c757d;
+        max-width: 600px;
+        margin: 0 auto;
+    }
+
+    /* Overview Section */
+    .overview-section {
+        padding: 5rem 0;
+        background: #f8f9fa;
+    }
+
+    .feature-card {
+        background: white;
+        border-radius: 15px;
+        padding: 2rem;
+        text-align: center;
+        height: 100%;
+        transition: all 0.3s ease;
+        border: 1px solid #e9ecef;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            border-color: #007bff;
+        }
+
+    .feature-icon {
+        width: 70px;
+        height: 70px;
+        background: linear-gradient(135deg, #007bff 0%, #6610f2 100%);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1.5rem;
+        color: white;
+        font-size: 1.75rem;
+    }
+
+    .feature-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #2c3e50;
+        margin-bottom: 0.75rem;
+    }
+
+    .feature-description {
+        color: #6c757d;
+        font-size: 0.95rem;
+        line-height: 1.5;
+    }
+
+    /* Roles Section */
+    .roles-section {
+        padding: 5rem 0;
+        background: white;
+    }
+
+    .role-card {
+        background: white;
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        height: 100%;
+        transition: all 0.3s ease;
+        border: 1px solid #e9ecef;
+    }
+
+        .role-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+        }
+
+    .role-header {
+        padding: 1.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .role-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        color: white;
+    }
+
+    .role-badge {
+        font-size: 0.75rem;
+        padding: 0.35rem 0.75rem;
+        border-radius: 20px;
+        font-weight: 600;
+    }
+
+    .role-body {
+        padding: 1.5rem;
+        padding-top: 0;
+    }
+
+    .role-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #2c3e50;
+        margin-bottom: 0.75rem;
+    }
+
+    .role-description {
+        color: #6c757d;
+        font-size: 0.9rem;
+        margin-bottom: 1.25rem;
+        line-height: 1.5;
+    }
+
+    .role-features {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+        .role-features li {
+            display: flex;
+            align-items: center;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            color: #495057;
+        }
+
+            .role-features li i {
+                margin-right: 0.5rem;
+                font-size: 0.9rem;
+            }
+
+    .role-footer {
+        padding: 1rem 1.5rem;
+        border-top: 1px solid #e9ecef;
+        background: #f8f9fa;
+    }
+
+    .role-access {
+        font-size: 0.8rem;
+        color: #6c757d;
+        font-weight: 500;
+    }
+
+    /* Role-specific colors */
+    .admin-role .role-icon {
+        background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+    }
+
+    .admin-role .role-badge {
+        background: #dc3545;
+        color: white;
+    }
+
+    .dept-role .role-icon {
+        background: linear-gradient(135deg, #ffc107 0%, #fd7e14 100%);
+    }
+
+    .dept-role .role-badge {
+        background: #ffc107;
+        color: #212529;
+    }
+
+    .team-role .role-icon {
+        background: linear-gradient(135deg, #17a2b8 0%, #138496 100%);
+    }
+
+    .team-role .role-badge {
+        background: #17a2b8;
+        color: white;
+    }
+
+    .employee-role .role-icon {
+        background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+    }
+
+    .employee-role .role-badge {
+        background: #28a745;
+        color: white;
+    }
+
+    /* Benefits Section */
+    .benefits-section {
+        padding: 5rem 0;
+        background: #f8f9fa;
+    }
+
+    .benefits-image {
+        position: relative;
+        height: 300px;
+    }
+
+    .stats-card {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 2rem;
+    }
+
+    .stat-item {
+        background: white;
+        border-radius: 15px;
+        padding: 1.5rem;
+        text-align: center;
+        min-width: 120px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .stat-number {
+        font-size: 1.75rem;
+        font-weight: 700;
+        color: #007bff;
+        margin-bottom: 0.5rem;
+    }
+
+    .stat-label {
+        font-size: 0.9rem;
+        color: #6c757d;
+        font-weight: 500;
+    }
+
+    .benefits-list {
+        margin-top: 2rem;
+    }
+
+    .benefit-item {
+        display: flex;
+        align-items: flex-start;
+        margin-bottom: 2rem;
+    }
+
+    .benefit-icon {
+        width: 50px;
+        height: 50px;
+        background: white;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 1rem;
+        color: #007bff;
+        font-size: 1.25rem;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    }
+
+    .benefit-text h5 {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #2c3e50;
+        margin-bottom: 0.25rem;
+    }
+
+    .benefit-text p {
+        color: #6c757d;
+        font-size: 0.95rem;
+        margin: 0;
+    }
+
+    /* CTA Section */
+    .cta-section {
+        background: linear-gradient(135deg, #007bff 0%, #6610f2 100%);
+        color: white;
+        padding: 4rem 0;
+    }
+
+    .cta-title {
+        font-size: 2.25rem;
+        font-weight: 700;
+        margin-bottom: 1rem;
+    }
+
+    .cta-description {
+        font-size: 1.1rem;
+        opacity: 0.9;
+        margin-bottom: 2rem;
+        max-width: 700px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .cta-buttons {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+
+    /* Home Footer */
+    .home-footer {
+        background: #2c3e50;
+        color: white;
+        padding: 3rem 0 1.5rem;
+    }
+
+    .footer-brand {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1rem;
+    }
+
+        .footer-brand i {
+            font-size: 2rem;
+            color: #007bff;
+        }
+
+        .footer-brand h5 {
+            font-size: 1.25rem;
+            margin: 0;
+        }
+
+        .footer-brand p {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+    .footer-text {
+        color: #adb5bd;
+        font-size: 0.95rem;
+        line-height: 1.6;
+        max-width: 400px;
+    }
+
+    .footer-links h6 {
+        font-size: 1rem;
+        margin-bottom: 1rem;
+        color: #dee2e6;
+    }
+
+    .footer-links ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+        .footer-links ul li {
+            margin-bottom: 0.5rem;
+        }
+
+            .footer-links ul li a {
+                color: #adb5bd;
+                text-decoration: none;
+                transition: color 0.3s ease;
+            }
+
+                .footer-links ul li a:hover {
+                    color: white;
+                }
+
+    .footer-bottom {
+        margin-top: 2rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid #495057;
+        text-align: center;
+        color: #adb5bd;
+        font-size: 0.9rem;
+    }
+
+    /* Buttons */
+    .btn-primary {
+        background: linear-gradient(135deg, #007bff 0%, #6610f2 100%);
+        border: none;
+        padding: 0.75rem 1.5rem;
+        border-radius: 8px;
+        font-weight: 500;
+        transition: all 0.3s ease;
+    }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 123, 255, 0.3);
+        }
+
+    .btn-outline-light {
+        border: 2px solid rgba(255, 255, 255, 0.8);
+        color: white;
+        background: transparent;
+        padding: 0.75rem 1.5rem;
+        border-radius: 8px;
+        font-weight: 500;
+        transition: all 0.3s ease;
+    }
+
+        .btn-outline-light:hover {
+            background: white;
+            color: #007bff;
+            border-color: white;
+        }
+
+    .btn-light {
+        background: white;
+        color: #007bff;
+        border: none;
+        padding: 0.75rem 1.5rem;
+        border-radius: 8px;
+        font-weight: 500;
+        transition: all 0.3s ease;
+    }
+
+        .btn-light:hover {
+            background: #f8f9fa;
+            color: #0056b3;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(255, 255, 255, 0.2);
+        }
+
+    /* Responsive Design */
+    @@media (max-width: 992px) {
+        .hero-title {
+            font-size: 2.5rem;
+        }
+
+        .section-title {
+            font-size: 2rem;
+        }
+
+        .hero-image {
+            height: 250px;
+            margin-top: 2rem;
+        }
+
+        .floating-cards .card {
+            width: 120px;
+            padding: 1rem;
+        }
+    }
+
+    @@media (max-width: 768px) {
+        .hero-section,
+        .overview-section,
+        .roles-section,
+        .benefits-section,
+        .cta-section {
+            padding: 3rem 0;
+        }
+
+        .hero-title {
+            font-size: 2rem;
+        }
+
+        .hero-subtitle {
+            font-size: 1.25rem;
+        }
+
+        .section-title {
+            font-size: 1.75rem;
+        }
+
+        .cta-title {
+            font-size: 1.75rem;
+        }
+
+        .floating-cards {
+            position: relative;
+            height: 200px;
+            margin-top: 2rem;
+        }
+
+        .card-1, .card-2, .card-3 {
+            position: static;
+            margin: 0 auto 1rem;
+            animation: none;
+        }
+
+        .stats-card {
+            position: relative;
+            height: auto;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .cta-buttons {
+            flex-direction: column;
+            align-items: center;
+        }
+
+            .cta-buttons .btn {
+                width: 100%;
+                max-width: 300px;
+                margin-bottom: 1rem;
+            }
+    }
+
+    @@media (max-width: 576px) {
+        .hero-title {
+            font-size: 1.75rem;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+        }
+
+        .feature-card,
+        .role-card {
+            padding: 1.5rem;
+        }
+    }
+</style>

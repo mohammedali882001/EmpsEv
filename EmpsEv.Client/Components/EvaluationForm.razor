@@ -1,0 +1,780 @@
+@using EmpsEv.Shared.DTOs
+@using EmpsEv.Shared.Enums
+@using EmpsEv.Shared.Models
+
+<div class="evaluation-form-container">
+    @if (CriteriaList == null)
+    {
+        <div class="loading-state text-center py-5">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="mt-3 text-muted">Loading evaluation criteria...</p>
+        </div>
+    }
+    else if (!CriteriaList.Any())
+    {
+        <div class="empty-state text-center py-5">
+            <i class="fas fa-clipboard-list fa-3x text-muted mb-3"></i>
+            <h4 class="text-muted">No Criteria Defined</h4>
+            <p class="text-muted">Evaluation criteria haven't been set up for this employee yet.</p>
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle me-2"></i>
+                Please define criteria before proceeding with evaluation
+            </div>
+        </div>
+    }
+    else
+    {
+        <EditForm Model="SubmitModel" OnValidSubmit="HandleSubmit">
+            <DataAnnotationsValidator />
+            <ValidationSummary class="alert alert-danger" />
+
+            <!-- Evaluation Progress -->
+            <div class="evaluation-progress mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h6 class="mb-0 fw-semibold text-muted">
+                        <i class="fas fa-tasks me-2"></i>Evaluation Progress
+                    </h6>
+                    <span class="badge bg-primary">
+                        @GetCompletedCount()/@CriteriaList.Count Completed
+                    </span>
+                </div>
+                <div class="progress" style="height: 8px;">
+                    <div class="progress-bar"
+                         style="width: @GetProgressPercentage()%"
+                         role="progressbar"></div>
+                </div>
+            </div>
+
+            <!-- Criteria Sections -->
+            <div class="criteria-sections">
+                @foreach (var criteria in CriteriaList)
+                {
+                    <div class="criteria-card mb-4" id="criteria-@criteria.Id">
+                        <div class="criteria-header">
+                            <div class="criteria-title">
+                                <h5 class="fw-bold mb-1">
+                                    <i class="fas fa-list-check me-2 text-primary"></i>
+                                    @criteria.Name
+                                </h5>
+                                <p class="criteria-description text-muted mb-0">
+                                    @criteria.Description
+                                </p>
+                            </div>
+                            <div class="criteria-rating-badge @GetRatingBadgeClass(Ratings.ContainsKey(criteria.Id) ? Ratings[criteria.Id] : RatingLevel.OnTarget)">
+                                @GetRatingDisplay(Ratings.ContainsKey(criteria.Id) ? Ratings[criteria.Id] : RatingLevel.OnTarget)
+                            </div>
+                        </div>
+
+                        <div class="criteria-body mt-3">
+                            <div class="rating-options">
+                                <h6 class="fw-semibold mb-3">
+                                    <i class="fas fa-star me-2"></i>Performance Rating
+                                </h6>
+                                <div class="rating-buttons">
+                                    <button type="button"
+                                            class="rating-btn rating-ontarget @(IsSelected(criteria.Id, RatingLevel.OnTarget) ? "selected" : "")"
+                                            @onclick="() => UpdateRating(criteria.Id, RatingLevel.OnTarget)">
+                                        <div class="rating-icon">
+                                            <i class="fas fa-bullseye"></i>
+                                        </div>
+                                        <div class="rating-label">On Target</div>
+                                        <div class="rating-desc">Meets or exceeds expectations</div>
+                                    </button>
+
+                                    <button type="button"
+                                            class="rating-btn rating-s1 @(IsSelected(criteria.Id, RatingLevel.S1) ? "selected" : "")"
+                                            @onclick="() => UpdateRating(criteria.Id, RatingLevel.S1)">
+                                        <div class="rating-icon">
+                                            <i class="fas fa-arrow-down"></i>
+                                        </div>
+                                        <div class="rating-label">S1</div>
+                                        <div class="rating-desc">Slightly below expectations</div>
+                                    </button>
+
+                                    <button type="button"
+                                            class="rating-btn rating-s2 @(IsSelected(criteria.Id, RatingLevel.S2) ? "selected" : "")"
+                                            @onclick="() => UpdateRating(criteria.Id, RatingLevel.S2)">
+                                        <div class="rating-icon">
+                                            <i class="fas fa-arrow-down"></i>
+                                        </div>
+                                        <div class="rating-label">S2</div>
+                                        <div class="rating-desc">Moderately below expectations</div>
+                                    </button>
+
+                                    <button type="button"
+                                            class="rating-btn rating-s3 @(IsSelected(criteria.Id, RatingLevel.S3) ? "selected" : "")"
+                                            @onclick="() => UpdateRating(criteria.Id, RatingLevel.S3)">
+                                        <div class="rating-icon">
+                                            <i class="fas fa-arrow-down"></i>
+                                        </div>
+                                        <div class="rating-label">S3</div>
+                                        <div class="rating-desc">Significantly below expectations</div>
+                                    </button>
+                                </div>
+
+                                <!-- Alternative: Dropdown for mobile -->
+                                <div class="rating-dropdown d-none d-md-block mt-3">
+                                    <label class="form-label fw-semibold">Or select from dropdown:</label>
+                                    <select class="form-select"
+                                            @onchange="@(e => UpdateRatingFromDropdown(criteria.Id, e.Value))"
+                                            value="@(Ratings.ContainsKey(criteria.Id) ? Ratings[criteria.Id] : RatingLevel.OnTarget)">
+                                        <option value="@RatingLevel.OnTarget">On Target - Meets or exceeds expectations</option>
+                                        <option value="@RatingLevel.S1">S1 - Slightly below expectations</option>
+                                        <option value="@RatingLevel.S2">S2 - Moderately below expectations</option>
+                                        <option value="@RatingLevel.S3">S3 - Significantly below expectations</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <!-- General Comments -->
+            <div class="comments-section mt-5">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-comment-dots me-2"></i>General Comments & Feedback
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-group">
+                            <label class="form-label fw-semibold mb-2">
+                                <i class="fas fa-edit me-1"></i>Additional Feedback (Optional)
+                            </label>
+                            <InputTextArea @bind-Value="SubmitModel.Comments"
+                                           class="form-control"
+                                           rows="4"
+                                           placeholder="Provide constructive feedback, highlight strengths, and suggest areas for improvement..." />
+                            <div class="form-text text-muted">
+                                <i class="fas fa-lightbulb me-1"></i>
+                                Focus on specific examples and actionable feedback
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Overall Summary -->
+            <div class="overall-summary mt-4 mb-4">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-chart-bar me-2"></i>Evaluation Summary
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="summary-item">
+                                    <div class="summary-label">Total Criteria</div>
+                                    <div class="summary-value">@CriteriaList.Count</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="summary-item">
+                                    <div class="summary-label">Completed Ratings</div>
+                                    <div class="summary-value">@GetCompletedCount()</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="rating-distribution mt-3">
+                            <h6 class="fw-semibold mb-2">Rating Distribution</h6>
+                            <div class="distribution-chart">
+                                @foreach (var rating in GetRatingDistribution())
+                                {
+                                    <div class="distribution-item mb-2">
+                                        <div class="d-flex justify-content-between mb-1">
+                                            <span class="distribution-label">@rating.Key</span>
+                                            <span class="distribution-count">@rating.Value</span>
+                                        </div>
+                                        <div class="progress" style="height: 6px;">
+                                            <div class="progress-bar @GetRatingBarClass(rating.Key)"
+                                                 style="width: @GetDistributionPercentage(rating.Key)%"></div>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="action-buttons mt-5">
+                <div class="d-grid gap-3">
+                    <button type="submit"
+                            class="btn btn-success btn-lg py-3"
+                            disabled="@(!IsEvaluationComplete())">
+                        <i class="fas fa-check-circle me-2"></i>
+                        Submit Evaluation
+                    </button>
+
+                    <button type="button"
+                            class="btn btn-outline-secondary btn-lg py-3"
+                            onclick="window.scrollTo({ top: 0, behavior: 'smooth' })">
+                        <i class="fas fa-arrow-up me-2"></i>
+                        Review from Top
+                    </button>
+                </div>
+            </div>
+        </EditForm>
+    }
+</div>
+
+@code {
+    [Parameter] public List<EvaluationCriteria> CriteriaList { get; set; } = new();
+    [Parameter] public int EmployeeId { get; set; }
+    [Parameter] public EventCallback<SubmitEvaluationDto> OnSubmit { get; set; }
+
+    private SubmitEvaluationDto SubmitModel = new();
+    private Dictionary<int, RatingLevel> Ratings = new();
+
+    protected override void OnParametersSet()
+    {
+        SubmitModel.EmployeeId = EmployeeId;
+        // Initialize ratings for all criteria
+        foreach (var c in CriteriaList)
+        {
+            if (!Ratings.ContainsKey(c.Id))
+            {
+                Ratings[c.Id] = RatingLevel.OnTarget;
+            }
+        }
+    }
+
+    private bool IsSelected(int criteriaId, RatingLevel level)
+    {
+        return Ratings.ContainsKey(criteriaId) && Ratings[criteriaId] == level;
+    }
+
+    private void UpdateRating(int criteriaId, RatingLevel level)
+    {
+        Ratings[criteriaId] = level;
+        StateHasChanged(); // Force UI update
+    }
+
+    private void UpdateRatingFromDropdown(int criteriaId, object? value)
+    {
+        if (value is string strVal && Enum.TryParse<RatingLevel>(strVal, out var level))
+        {
+            UpdateRating(criteriaId, level);
+        }
+    }
+
+    private async Task HandleSubmit()
+    {
+        SubmitModel.Ratings = Ratings.Select(kvp => new RatingDto
+            {
+                CriteriaId = kvp.Key,
+                Rating = kvp.Value
+            }).ToList();
+
+        await OnSubmit.InvokeAsync(SubmitModel);
+    }
+
+    private string GetRatingDisplay(RatingLevel rating)
+    {
+        return rating switch
+        {
+            RatingLevel.OnTarget => "On Target",
+            RatingLevel.S1 => "S1",
+            RatingLevel.S2 => "S2",
+            RatingLevel.S3 => "S3",
+            _ => "Not Rated"
+        };
+    }
+
+    private string GetRatingBadgeClass(RatingLevel rating)
+    {
+        return rating switch
+        {
+            RatingLevel.OnTarget => "badge-success",
+            RatingLevel.S1 => "badge-warning",
+            RatingLevel.S2 => "badge-warning",
+            RatingLevel.S3 => "badge-danger",
+            _ => "badge-secondary"
+        };
+    }
+
+    private string GetRatingBarClass(string rating)
+    {
+        return rating switch
+        {
+            "On Target" => "bg-success",
+            "S1" => "bg-warning",
+            "S2" => "bg-warning",
+            "S3" => "bg-danger",
+            _ => "bg-secondary"
+        };
+    }
+
+    private int GetCompletedCount()
+    {
+        return CriteriaList.Count(c => Ratings.ContainsKey(c.Id));
+    }
+
+    private int GetProgressPercentage()
+    {
+        if (CriteriaList.Count == 0) return 0;
+        return (int)((GetCompletedCount() * 100.0) / CriteriaList.Count);
+    }
+
+    private Dictionary<string, int> GetRatingDistribution()
+    {
+        var distribution = new Dictionary<string, int>
+        {
+            { "On Target", 0 },
+            { "S1", 0 },
+            { "S2", 0 },
+            { "S3", 0 }
+        };
+
+        foreach (var rating in Ratings.Values)
+        {
+            var key = rating.ToString();
+            if (distribution.ContainsKey(key))
+            {
+                distribution[key]++;
+            }
+        }
+
+        return distribution;
+    }
+
+    private int GetDistributionPercentage(string rating)
+    {
+        var total = Ratings.Count;
+        if (total == 0) return 0;
+
+        var count = GetRatingDistribution()[rating];
+        return (int)((count * 100.0) / total);
+    }
+
+    private bool IsEvaluationComplete()
+    {
+        return Ratings.Count == CriteriaList.Count && CriteriaList.Count > 0;
+    }
+}
+
+<style>
+    .evaluation-form-container {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 1rem;
+    }
+
+    /* Loading State */
+    .loading-state {
+        background: #f8f9fa;
+        border-radius: 15px;
+        border: 2px dashed #dee2e6;
+    }
+
+    .spinner-border {
+        width: 3rem;
+        height: 3rem;
+    }
+
+    /* Empty State */
+    .empty-state {
+        background: #f8f9fa;
+        border-radius: 15px;
+        border: 2px dashed #dee2e6;
+    }
+
+    .alert {
+        border-radius: 10px;
+        border: none;
+        padding: 1rem 1.25rem;
+    }
+
+    /* Evaluation Progress */
+    .evaluation-progress {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 15px;
+        border: 1px solid #e9ecef;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    }
+
+    .progress {
+        border-radius: 5px;
+        background-color: #e9ecef;
+    }
+
+    .progress-bar {
+        border-radius: 5px;
+        background: linear-gradient(90deg, #667eea, #764ba2);
+        transition: width 0.6s ease;
+    }
+
+    /* Criteria Cards */
+    .criteria-card {
+        background: white;
+        border-radius: 15px;
+        border: 1px solid #e9ecef;
+        padding: 1.5rem;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    }
+
+        .criteria-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            border-color: #667eea;
+        }
+
+    .criteria-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 1rem;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .criteria-title h5 {
+        color: #2c3e50;
+        font-size: 1.1rem;
+    }
+
+    .criteria-description {
+        font-size: 0.9rem;
+        line-height: 1.5;
+    }
+
+    .criteria-rating-badge {
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        font-weight: 600;
+        font-size: 0.85rem;
+        white-space: nowrap;
+    }
+
+    /* Rating Buttons */
+    .rating-options {
+        margin-top: 1rem;
+    }
+
+    .rating-buttons {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+    }
+
+    .rating-btn {
+        background: white;
+        border: 2px solid #e9ecef;
+        border-radius: 10px;
+        padding: 1rem;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        min-height: 120px;
+    }
+
+        .rating-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            border-color: #dee2e6;
+        }
+
+        .rating-btn.selected {
+            border-width: 3px;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+        }
+
+    .rating-ontarget.selected {
+        border-color: #28a745;
+        background: rgba(40, 167, 69, 0.05);
+    }
+
+    .rating-s1.selected {
+        border-color: #ffc107;
+        background: rgba(255, 193, 7, 0.05);
+    }
+
+    .rating-s2.selected {
+        border-color: #fd7e14;
+        background: rgba(253, 126, 20, 0.05);
+    }
+
+    .rating-s3.selected {
+        border-color: #dc3545;
+        background: rgba(220, 53, 69, 0.05);
+    }
+
+    .rating-icon {
+        font-size: 1.5rem;
+        margin-bottom: 0.5rem;
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 0.75rem;
+    }
+
+    .rating-ontarget .rating-icon {
+        background: rgba(40, 167, 69, 0.1);
+        color: #28a745;
+    }
+
+    .rating-s1 .rating-icon {
+        background: rgba(255, 193, 7, 0.1);
+        color: #ffc107;
+    }
+
+    .rating-s2 .rating-icon {
+        background: rgba(253, 126, 20, 0.1);
+        color: #fd7e14;
+    }
+
+    .rating-s3 .rating-icon {
+        background: rgba(220, 53, 69, 0.1);
+        color: #dc3545;
+    }
+
+    .rating-label {
+        font-weight: 600;
+        font-size: 1rem;
+        margin-bottom: 0.25rem;
+        color: #495057;
+    }
+
+    .rating-desc {
+        font-size: 0.8rem;
+        color: #6c757d;
+        line-height: 1.3;
+    }
+
+    .rating-dropdown .form-select {
+        border-radius: 10px;
+        border: 2px solid #e9ecef;
+        padding: 0.75rem 1rem;
+        font-size: 0.95rem;
+    }
+
+        .rating-dropdown .form-select:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.25rem rgba(102, 126, 234, 0.25);
+        }
+
+    /* Comments Section */
+    .comments-section .card {
+        border-radius: 15px;
+        overflow: hidden;
+    }
+
+    .comments-section .form-control {
+        border-radius: 10px;
+        border: 2px solid #e9ecef;
+        padding: 0.75rem 1rem;
+        font-size: 1rem;
+        resize: vertical;
+    }
+
+        .comments-section .form-control:focus {
+            border-color: #17a2b8;
+            box-shadow: 0 0 0 0.25rem rgba(23, 162, 184, 0.25);
+        }
+
+    .form-text {
+        font-size: 0.85rem;
+        margin-top: 0.5rem;
+    }
+
+    /* Overall Summary */
+    .overall-summary .card {
+        border-radius: 15px;
+        overflow: hidden;
+    }
+
+    .summary-item {
+        text-align: center;
+        padding: 1rem;
+        background: #f8f9fa;
+        border-radius: 10px;
+    }
+
+    .summary-label {
+        color: #6c757d;
+        font-size: 0.9rem;
+        margin-bottom: 0.25rem;
+    }
+
+    .summary-value {
+        font-size: 2rem;
+        font-weight: bold;
+        color: #495057;
+    }
+
+    .distribution-chart {
+        padding: 1rem;
+        background: #f8f9fa;
+        border-radius: 10px;
+    }
+
+    .distribution-item {
+        margin-bottom: 1rem;
+    }
+
+    .distribution-label {
+        font-weight: 500;
+        color: #495057;
+    }
+
+    .distribution-count {
+        color: #6c757d;
+        font-size: 0.9rem;
+    }
+
+    /* Action Buttons */
+    .action-buttons .btn {
+        border-radius: 10px;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        transition: all 0.3s ease;
+    }
+
+    .btn-success {
+        background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        border: none;
+    }
+
+        .btn-success:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(40, 167, 69, 0.4);
+        }
+
+        .btn-success:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+    .btn-outline-secondary {
+        border: 2px solid #6c757d;
+        color: #6c757d;
+    }
+
+        .btn-outline-secondary:hover {
+            background: #6c757d;
+            color: white;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(108, 117, 125, 0.4);
+        }
+
+    /* Badge Colors */
+    .badge-success {
+        background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        color: white;
+    }
+
+    .badge-warning {
+        background: linear-gradient(135deg, #ffc107 0%, #fd7e14 100%);
+        color: #212529;
+    }
+
+    .badge-danger {
+        background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+        color: white;
+    }
+
+    .badge-secondary {
+        background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+        color: white;
+    }
+
+    /* Responsive Design */
+    @@media (max-width: 768px) {
+        .evaluation-form-container {
+            padding: 0.5rem;
+        }
+
+        .criteria-card {
+            padding: 1rem;
+        }
+
+        .rating-buttons {
+            grid-template-columns: 1fr;
+        }
+
+        .rating-btn {
+            min-height: 100px;
+            padding: 0.75rem;
+        }
+
+        .criteria-header {
+            flex-direction: column;
+        }
+
+        .summary-value {
+            font-size: 1.5rem;
+        }
+
+        .btn-lg {
+            padding: 0.75rem 1rem;
+            font-size: 1rem;
+        }
+    }
+
+    @@media (max-width: 576px) {
+        .rating-dropdown {
+            display: block !important;
+        }
+
+        .rating-buttons {
+            display: none;
+        }
+
+        .criteria-title h5 {
+            font-size: 1rem;
+        }
+
+        .criteria-description {
+            font-size: 0.8rem;
+        }
+    }
+
+    /* Animations */
+    @@keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .criteria-card {
+        animation: fadeIn 0.5s ease-out;
+    }
+
+    /* Scroll to top button effect */
+    @@keyframes bounce {
+        0%, 100% {
+            transform: translateY(0);
+        }
+
+        50% {
+            transform: translateY(-5px);
+        }
+    }
+
+    .btn-outline-secondary:hover {
+        animation: bounce 0.5s ease;
+    }
+</style>

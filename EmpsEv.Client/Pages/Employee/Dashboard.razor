@@ -1,0 +1,832 @@
+@page "/employee/dashboard"
+@using EmpsEv.Shared.DTOs
+@using EmpsEv.Shared.Models
+@using EmpsEv.Client.Components
+@using Microsoft.AspNetCore.Authorization
+@using System.Security.Claims
+@inject HttpClient Http
+@inject AuthenticationStateProvider AuthStateProvider
+@attribute [Authorize(Roles = "Employee")]
+
+<div class="employee-dashboard">
+    <!-- Header Section -->
+    <div class="dashboard-header mb-5">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h1 class="display-6 fw-bold text-info mb-2">
+                    <i class="fas fa-user-circle me-2"></i>My Performance Dashboard
+                </h1>
+                <p class="lead text-muted mb-0">
+                    Track your performance evaluations and career progress
+                </p>
+            </div>
+            <div class="col-md-4 text-md-end">
+                <div class="performance-summary">
+                    <div class="summary-badge bg-info">
+                        <i class="fas fa-star me-2"></i>
+                        <span class="fw-bold">@myEvaluations.Count</span> Evaluations
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Performance Overview -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="dashboard-card shadow-sm border-0">
+                <div class="card-header bg-gradient-info text-white py-3">
+                    <h4 class="mb-0">
+                        <i class="fas fa-chart-line me-2"></i>Performance Overview
+                    </h4>
+                </div>
+                <div class="card-body p-4">
+                    @if (isLoading)
+                    {
+                        <div class="text-center py-5">
+                            <div class="spinner-border text-info" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                            <p class="mt-3 text-muted">Loading your performance data...</p>
+                        </div>
+                    }
+                    else if (!myEvaluations.Any())
+                    {
+                        <div class="empty-state text-center py-5">
+                            <i class="fas fa-clipboard-check fa-3x text-muted mb-3"></i>
+                            <h4 class="text-muted">No Evaluations Yet</h4>
+                            <p class="text-muted mb-4">Your manager hasn't submitted any evaluations for you yet.</p>
+                            <div class="alert alert-info d-inline-flex align-items-center">
+                                <i class="fas fa-info-circle me-2"></i>
+                                You'll see your performance history here once your manager evaluates you
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="row mb-4">
+                            <div class="col-md-4">
+                                <div class="stat-card text-center p-3">
+                                    <div class="stat-number text-success">@GetOnTargetCount()</div>
+                                    <div class="stat-label">On Target Ratings</div>
+                                    <div class="stat-icon mt-2">
+                                        <i class="fas fa-bullseye fa-2x text-success"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="stat-card text-center p-3">
+                                    <div class="stat-number text-warning">@GetImprovementCount()</div>
+                                    <div class="stat-label">Improvement Areas</div>
+                                    <div class="stat-icon mt-2">
+                                        <i class="fas fa-chart-line fa-2x text-warning"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="stat-card text-center p-3">
+                                    <div class="stat-number text-primary">@GetLatestRating()</div>
+                                    <div class="stat-label">Latest Overall</div>
+                                    <div class="stat-icon mt-2">
+                                        <i class="fas fa-flag-checkered fa-2x text-primary"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Rating Distribution Chart -->
+                        <div class="rating-distribution mb-4">
+                            <h6 class="fw-semibold mb-3 text-muted">
+                                <i class="fas fa-chart-pie me-1"></i>Rating Distribution
+                            </h6>
+                            <div class="distribution-bars">
+                                @foreach (var rating in GetRatingDistribution())
+                                {
+                                    <div class="distribution-item mb-2">
+                                        <div class="d-flex justify-content-between mb-1">
+                                            <span class="distribution-label">@rating.Key</span>
+                                            <span class="distribution-count">@rating.Value (@GetRatingPercentage(rating.Key)%)</span>
+                                        </div>
+                                        <div class="progress" style="height: 10px;">
+                                            <div class="progress-bar @GetRatingBarClass(rating.Key)"
+                                                 style="width: @GetRatingPercentage(rating.Key)%"></div>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Evaluation History -->
+    @if (!isLoading && myEvaluations.Any())
+    {
+        <div class="row">
+            <div class="col-12">
+                <div class="dashboard-card shadow-sm border-0">
+                    <div class="card-header bg-gradient-primary text-white py-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h4 class="mb-0">
+                                <i class="fas fa-history me-2"></i>Evaluation History
+                            </h4>
+                            <span class="badge bg-light text-dark px-3 py-2">
+                                <i class="fas fa-calendar-alt me-1"></i>
+                                @myEvaluations.Count Total
+                            </span>
+                        </div>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="timeline-container">
+                            @foreach (var ev in myEvaluations.OrderByDescending(e => e.Date))
+                            {
+                                <div class="timeline-item">
+                                    <div class="timeline-marker">
+                                        <i class="fas fa-calendar-check"></i>
+                                    </div>
+                                    <div class="timeline-content">
+                                        <div class="timeline-header">
+                                            <div class="timeline-date">
+                                                <i class="fas fa-clock me-1"></i>
+                                                @ev.Date.ToString("dddd, MMMM dd, yyyy")
+                                            </div>
+                                            <div class="timeline-evaluator">
+                                                <i class="fas fa-user-tie me-1"></i>
+                                                Evaluated by: <strong>@ev.EvaluatorName</strong>
+                                            </div>
+                                        </div>
+
+                                        @if (!string.IsNullOrEmpty(ev.Comments))
+                                        {
+                                            <div class="timeline-comments mb-3">
+                                                <h6 class="fw-semibold mb-2">
+                                                    <i class="fas fa-comment me-1"></i>Feedback
+                                                </h6>
+                                                <div class="comment-card">
+                                                    <p class="mb-0">@ev.Comments</p>
+                                                </div>
+                                            </div>
+                                        }
+
+                                        <div class="timeline-ratings">
+                                            <h6 class="fw-semibold mb-3">
+                                                <i class="fas fa-star me-1"></i>Performance Ratings
+                                            </h6>
+                                            <div class="ratings-grid">
+                                                @foreach (var r in ev.Ratings)
+                                                {
+                                                    <div class="rating-card @GetRatingCardClass(r.Rating)">
+                                                        <div class="rating-header">
+                                                            <h6 class="mb-0">@r.CriteriaName</h6>
+                                                            <span class="rating-badge @GetBadgeClass(r.Rating)">
+                                                                @r.Rating.ToString()
+                                                            </span>
+                                                        </div>
+                                                        <p class="rating-description mb-0">
+                                                            @r.Description
+                                                        </p>
+                                                    </div>
+                                                }
+                                            </div>
+                                        </div>
+
+                                        <div class="timeline-footer mt-3">
+                                            <div class="d-flex justify-content-between align-items-center">
+                                                <span class="text-muted small">
+                                                    <i class="fas fa-hashtag me-1"></i>
+                                                    Evaluation ID: @ev.Id
+                                                </span>
+                                                <span class="overall-rating">
+                                                    Overall:
+                                                    <span class="badge @GetOverallRatingBadgeClass(ev.Ratings)">
+                                                        @GetOverallRating(ev.Ratings)
+                                                    </span>
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- Career Insights -->
+    @if (!isLoading && myEvaluations.Count >= 2)
+    {
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="dashboard-card shadow-sm border-0">
+                    <div class="card-header bg-gradient-success text-white py-3">
+                        <h4 class="mb-0">
+                            <i class="fas fa-chart-bar me-2"></i>Career Insights
+                        </h4>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h6 class="fw-semibold mb-3">Performance Trend</h6>
+                                <div class="trend-indicator">
+                                    @if (GetPerformanceTrend() > 0)
+                                    {
+                                        <span class="text-success">
+                                            <i class="fas fa-arrow-up me-1"></i>
+                                            Improving
+                                        </span>
+                                    }
+                                    else if (GetPerformanceTrend() < 0)
+                                    {
+                                        <span class="text-danger">
+                                            <i class="fas fa-arrow-down me-1"></i>
+                                            Declining
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-warning">
+                                            <i class="fas fa-minus me-1"></i>
+                                            Stable
+                                        </span>
+                                    }
+                                </div>
+                                <p class="text-muted small mt-2">
+                                    Based on your last @Math.Min(3, myEvaluations.Count) evaluations
+                                </p>
+                            </div>
+                            <div class="col-md-6">
+                                <h6 class="fw-semibold mb-3">Next Steps</h6>
+                                <ul class="insights-list">
+                                    <li>
+                                        <i class="fas fa-check-circle text-success me-2"></i>
+                                        Review feedback from your latest evaluation
+                                    </li>
+                                    <li>
+                                        <i class="fas fa-check-circle text-success me-2"></i>
+                                        Discuss career goals with your manager
+                                    </li>
+                                    <li>
+                                        <i class="fas fa-check-circle text-success me-2"></i>
+                                        Focus on improvement areas identified
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private List<EvaluationViewDto> myEvaluations = new();
+    private bool isLoading = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+
+        if (user.Identity != null && user.Identity.IsAuthenticated)
+        {
+            var userIdStr = user.FindFirst("UserId")?.Value;
+            if (int.TryParse(userIdStr, out var userId))
+            {
+                myEvaluations = await Http.GetFromJsonAsync<List<EvaluationViewDto>>($"api/Evaluations/employee/{userId}") ?? new();
+            }
+        }
+        isLoading = false;
+    }
+
+    private string GetBadgeClass(EmpsEv.Shared.Enums.RatingLevel rating) => rating switch
+    {
+        EmpsEv.Shared.Enums.RatingLevel.OnTarget => "badge-success",
+        EmpsEv.Shared.Enums.RatingLevel.S1 => "badge-warning",
+        EmpsEv.Shared.Enums.RatingLevel.S2 => "badge-warning",
+        EmpsEv.Shared.Enums.RatingLevel.S3 => "badge-danger",
+        _ => "badge-secondary"
+    };
+
+    private string GetRatingCardClass(EmpsEv.Shared.Enums.RatingLevel rating) => rating switch
+    {
+        EmpsEv.Shared.Enums.RatingLevel.OnTarget => "rating-card-success",
+        EmpsEv.Shared.Enums.RatingLevel.S1 => "rating-card-warning",
+        EmpsEv.Shared.Enums.RatingLevel.S2 => "rating-card-warning",
+        EmpsEv.Shared.Enums.RatingLevel.S3 => "rating-card-danger",
+        _ => "rating-card-secondary"
+    };
+
+    private string GetRatingBarClass(string rating) => rating switch
+    {
+        "OnTarget" => "bg-success",
+        "S1" => "bg-warning",
+        "S2" => "bg-warning",
+        "S3" => "bg-danger",
+        _ => "bg-secondary"
+    };
+
+    private int GetOnTargetCount()
+    {
+        return myEvaluations
+            .SelectMany(e => e.Ratings)
+            .Count(r => r.Rating == EmpsEv.Shared.Enums.RatingLevel.OnTarget);
+    }
+
+    private int GetImprovementCount()
+    {
+        return myEvaluations
+            .SelectMany(e => e.Ratings)
+            .Count(r => r.Rating == EmpsEv.Shared.Enums.RatingLevel.S1 ||
+                       r.Rating == EmpsEv.Shared.Enums.RatingLevel.S2 ||
+                       r.Rating == EmpsEv.Shared.Enums.RatingLevel.S3);
+    }
+
+    private string GetLatestRating()
+    {
+        if (!myEvaluations.Any()) return "N/A";
+
+        var latest = myEvaluations.OrderByDescending(e => e.Date).First();
+        return GetOverallRating(latest.Ratings);
+    }
+
+    private Dictionary<string, int> GetRatingDistribution()
+    {
+        var distribution = new Dictionary<string, int>
+        {
+            { "OnTarget", 0 },
+            { "S1", 0 },
+            { "S2", 0 },
+            { "S3", 0 }
+        };
+
+        foreach (var eval in myEvaluations)
+        {
+            foreach (var rating in eval.Ratings)
+            {
+                var key = rating.Rating.ToString();
+                if (distribution.ContainsKey(key))
+                {
+                    distribution[key]++;
+                }
+            }
+        }
+
+        return distribution;
+    }
+
+    private int GetRatingPercentage(string rating)
+    {
+        var total = myEvaluations.SelectMany(e => e.Ratings).Count();
+        if (total == 0) return 0;
+
+        var count = GetRatingDistribution()[rating];
+        return (int)Math.Round((count * 100.0) / total);
+    }
+
+    private string GetOverallRating(List<RatingViewDto> ratings)
+    {
+        if (!ratings.Any()) return "N/A";
+
+        var averageScore = ratings.Average(r =>
+            r.Rating switch
+            {
+                EmpsEv.Shared.Enums.RatingLevel.OnTarget => 4,
+                EmpsEv.Shared.Enums.RatingLevel.S1 => 3,
+                EmpsEv.Shared.Enums.RatingLevel.S2 => 2,
+                EmpsEv.Shared.Enums.RatingLevel.S3 => 1,
+                _ => 0
+            });
+
+        return averageScore switch
+        {
+            >= 3.5 => "On Target",
+            >= 2.5 => "S1",
+            >= 1.5 => "S2",
+            _ => "S3"
+        };
+    }
+
+    private string GetOverallRatingBadgeClass(List<RatingViewDto> ratings)
+    {
+        var overall = GetOverallRating(ratings);
+        return overall switch
+        {
+            "On Target" => "badge-success",
+            "S1" => "badge-warning",
+            "S2" => "badge-warning",
+            "S3" => "badge-danger",
+            _ => "badge-secondary"
+        };
+    }
+
+    private int GetPerformanceTrend()
+    {
+        if (myEvaluations.Count < 2) return 0;
+
+        var recent = myEvaluations.OrderByDescending(e => e.Date).Take(3).ToList();
+        if (recent.Count < 2) return 0;
+
+        // Simple trend calculation
+        var firstScore = recent.Last().Ratings.Average(r =>
+            r.Rating switch
+            {
+                EmpsEv.Shared.Enums.RatingLevel.OnTarget => 4,
+                EmpsEv.Shared.Enums.RatingLevel.S1 => 3,
+                EmpsEv.Shared.Enums.RatingLevel.S2 => 2,
+                EmpsEv.Shared.Enums.RatingLevel.S3 => 1,
+                _ => 0
+            });
+
+        var lastScore = recent.First().Ratings.Average(r =>
+            r.Rating switch
+            {
+                EmpsEv.Shared.Enums.RatingLevel.OnTarget => 4,
+                EmpsEv.Shared.Enums.RatingLevel.S1 => 3,
+                EmpsEv.Shared.Enums.RatingLevel.S2 => 2,
+                EmpsEv.Shared.Enums.RatingLevel.S3 => 1,
+                _ => 0
+            });
+
+        return lastScore > firstScore ? 1 : lastScore < firstScore ? -1 : 0;
+    }
+}
+
+<style>
+    .employee-dashboard {
+        background: #f8f9fa;
+        min-height: 100vh;
+        padding: 2rem 1rem;
+    }
+
+    .dashboard-header {
+        background: white;
+        padding: 1.5rem 2rem;
+        border-radius: 15px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+        border-left: 5px solid #17a2b8;
+    }
+
+    .summary-badge {
+        color: white;
+        padding: 0.75rem 1.5rem;
+        border-radius: 10px;
+        font-size: 1.1rem;
+        display: inline-block;
+        box-shadow: 0 4px 10px rgba(23, 162, 184, 0.3);
+    }
+
+    .dashboard-card {
+        background: white;
+        border-radius: 15px;
+        overflow: hidden;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        border: 1px solid #e9ecef;
+    }
+
+        .dashboard-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+        }
+
+    .card-header {
+        border-bottom: none;
+    }
+
+    .bg-gradient-info {
+        background: linear-gradient(135deg, #17a2b8 0%, #6f42c1 100%);
+    }
+
+    .bg-gradient-primary {
+        background: linear-gradient(135deg, #007bff 0%, #6610f2 100%);
+    }
+
+    .bg-gradient-success {
+        background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+    }
+
+    /* Stats Cards */
+    .stat-card {
+        background: #f8f9fa;
+        border-radius: 10px;
+        border: 1px solid #e9ecef;
+        transition: all 0.3s ease;
+    }
+
+        .stat-card:hover {
+            background: white;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+
+    .stat-number {
+        font-size: 2.5rem;
+        font-weight: bold;
+        line-height: 1;
+    }
+
+    .stat-label {
+        color: #6c757d;
+        font-size: 0.9rem;
+        margin-top: 0.5rem;
+    }
+
+    .stat-icon {
+        color: rgba(0,0,0,0.1);
+    }
+
+    /* Rating Distribution */
+    .distribution-bars {
+        padding: 1rem;
+        background: #f8f9fa;
+        border-radius: 10px;
+    }
+
+    .distribution-label {
+        font-weight: 500;
+        color: #495057;
+    }
+
+    .distribution-count {
+        color: #6c757d;
+        font-size: 0.9rem;
+    }
+
+    .progress {
+        border-radius: 5px;
+        background-color: #e9ecef;
+    }
+
+    .progress-bar {
+        border-radius: 5px;
+    }
+
+    /* Timeline */
+    .timeline-container {
+        padding: 2rem;
+        position: relative;
+    }
+
+    .timeline-item {
+        display: flex;
+        margin-bottom: 2rem;
+        position: relative;
+    }
+
+    .timeline-marker {
+        width: 50px;
+        height: 50px;
+        background: #007bff;
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        flex-shrink: 0;
+        margin-right: 1.5rem;
+        box-shadow: 0 4px 10px rgba(0,123,255,0.3);
+    }
+
+    .timeline-content {
+        flex: 1;
+        background: white;
+        border: 1px solid #e9ecef;
+        border-radius: 10px;
+        padding: 1.5rem;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    }
+
+    .timeline-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .timeline-date {
+        color: #495057;
+        font-weight: 600;
+    }
+
+    .timeline-evaluator {
+        color: #6c757d;
+    }
+
+    .timeline-comments {
+        margin: 1rem 0;
+    }
+
+    .comment-card {
+        background: #f8f9fa;
+        padding: 1rem 1.25rem;
+        border-radius: 10px;
+        border-left: 4px solid #20c997;
+        font-style: italic;
+    }
+
+    /* Ratings Grid */
+    .ratings-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 1rem;
+    }
+
+    .rating-card {
+        padding: 1rem;
+        border-radius: 10px;
+        border: 1px solid #e9ecef;
+        transition: all 0.3s ease;
+    }
+
+        .rating-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+
+    .rating-card-success {
+        border-left: 4px solid #28a745;
+        background: rgba(40, 167, 69, 0.05);
+    }
+
+    .rating-card-warning {
+        border-left: 4px solid #ffc107;
+        background: rgba(255, 193, 7, 0.05);
+    }
+
+    .rating-card-danger {
+        border-left: 4px solid #dc3545;
+        background: rgba(220, 53, 69, 0.05);
+    }
+
+    .rating-card-secondary {
+        border-left: 4px solid #6c757d;
+        background: rgba(108, 117, 125, 0.05);
+    }
+
+    .rating-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 0.5rem;
+    }
+
+    .rating-badge {
+        font-size: 0.85rem;
+        padding: 0.35em 0.85em;
+        border-radius: 20px;
+        font-weight: 600;
+    }
+
+    .rating-description {
+        color: #6c757d;
+        font-size: 0.9rem;
+        line-height: 1.5;
+    }
+
+    .timeline-footer {
+        border-top: 1px solid #e9ecef;
+        padding-top: 1rem;
+        margin-top: 1rem;
+    }
+
+    .overall-rating {
+        font-weight: 600;
+        color: #495057;
+    }
+
+    /* Career Insights */
+    .trend-indicator {
+        font-size: 1.5rem;
+        font-weight: 600;
+    }
+
+    .insights-list {
+        list-style: none;
+        padding-left: 0;
+    }
+
+        .insights-list li {
+            margin-bottom: 0.75rem;
+            padding: 0.5rem;
+            border-radius: 8px;
+            background: #f8f9fa;
+            transition: all 0.3s ease;
+        }
+
+            .insights-list li:hover {
+                background: #e9ecef;
+                transform: translateX(5px);
+            }
+
+    /* Empty State */
+    .empty-state {
+        padding: 3rem 1rem;
+    }
+
+    /* Loading Spinner */
+    .spinner-border {
+        width: 3rem;
+        height: 3rem;
+    }
+
+    /* Badge Colors */
+    .badge-success {
+        background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        color: white;
+    }
+
+    .badge-warning {
+        background: linear-gradient(135deg, #ffc107 0%, #fd7e14 100%);
+        color: #212529;
+    }
+
+    .badge-danger {
+        background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+        color: white;
+    }
+
+    .badge-secondary {
+        background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+        color: white;
+    }
+
+    /* Responsive Design */
+    @@media (max-width: 768px) {
+        .employee-dashboard {
+            padding: 1rem 0.5rem;
+        }
+
+        .dashboard-header {
+            padding: 1rem;
+            text-align: center;
+        }
+
+        .summary-badge {
+            margin-top: 1rem;
+        }
+
+        .timeline-item {
+            flex-direction: column;
+        }
+
+        .timeline-marker {
+            margin-right: 0;
+            margin-bottom: 1rem;
+            align-self: center;
+        }
+
+        .timeline-header {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .ratings-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .stat-card {
+            margin-bottom: 1rem;
+        }
+
+        .timeline-container {
+            padding: 1rem;
+        }
+    }
+
+    @@media (max-width: 576px) {
+        .timeline-content {
+            padding: 1rem;
+        }
+
+        .distribution-bars {
+            padding: 0.75rem;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+        }
+    }
+
+    /* Animations */
+    @@keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .timeline-item {
+        animation: fadeIn 0.5s ease-out;
+    }
+</style>

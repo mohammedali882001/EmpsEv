@@ -1,0 +1,467 @@
+﻿@using EmpsEv.Shared.Enums
+@using Microsoft.AspNetCore.Components.Authorization
+
+<div class="nav-header">
+    <div class="nav-brand">
+        <div class="brand-icon">
+            <i class="fas fa-clipboard-check"></i>
+        </div>
+        <div class="brand-info">
+            <p>Performance Management System</p>
+        </div>
+    </div>
+    <button class="nav-toggle" @onclick="ToggleNavMenu" title="Toggle navigation">
+        <i class="fas fa-chevron-left"></i>
+    </button>
+</div>
+
+<div class="@NavMenuCssClass nav-content">
+    <div class="nav-wrapper">
+        <!-- Home Navigation -->
+        <div class="nav-group">
+            <div class="nav-item-main">
+                <NavLink class="nav-main-link" href="" Match="NavLinkMatch.All">
+                    <span class="nav-main-icon">
+                        <i class="fas fa-tachometer-alt"></i>
+                    </span>
+                    <span class="nav-main-text">Dashboard</span>
+                    <span class="nav-status active"></span>
+                </NavLink>
+            </div>
+        </div>
+
+        <!-- Role-Based Navigation -->
+        <div class="nav-group">
+            <div class="nav-group-header">
+                <i class="fas fa-user-shield"></i>
+                <span>Role Access</span>
+            </div>
+
+            <AuthorizeView Roles="Admin">
+                <div class="nav-item">
+                    <NavLink class="nav-link" href="admin/dashboard">
+                        <span class="nav-icon">
+                            <i class="fas fa-crown"></i>
+                        </span>
+                        <span class="nav-text">
+                            @* <span>Admin Dashboard</span> *@
+                            <small>Admin Dashboard</small>
+                        </span>
+                        <span class="nav-tag tag-admin">Admin</span>
+                    </NavLink>
+                </div>
+            </AuthorizeView>
+
+            <AuthorizeView Roles="DepartmentManager">
+                <div class="nav-item">
+                    <NavLink class="nav-link" href="dept/dashboard">
+                        <span class="nav-icon">
+                            <i class="fas fa-chess-queen"></i>
+                        </span>
+                        <span class="nav-text">
+                            @* <span>Department Dashboard</span> *@
+                            <small>Department Dashboard</small>
+                        </span>
+                        <span class="nav-tag tag-dept">Dept</span>
+                    </NavLink>
+                </div>
+            </AuthorizeView>
+
+            <AuthorizeView Roles="TeamManager">
+                <div class="nav-item">
+                    <NavLink class="nav-link" href="team/dashboard">
+                        <span class="nav-icon">
+                            <i class="fas fa-chess-knight"></i>
+                        </span>
+                        <span class="nav-text">
+                            @* <span>Team Dashboard</span> *@
+                            <small>Team management</small>
+                        </span>
+                        <span class="nav-tag tag-team">Team</span>
+                    </NavLink>
+                </div>
+            </AuthorizeView>
+
+            <AuthorizeView Roles="Employee">
+                <div class="nav-item">
+                    <NavLink class="nav-link" href="employee/dashboard">
+                        <span class="nav-icon">
+                            <i class="fas fa-user-check"></i>
+                        </span>
+                        <span class="nav-text">
+                            @* <span>My Performance</span> *@
+                            <small>Personal analytics</small>
+                        </span>
+                        <span class="nav-tag tag-emp">Emp</span>
+
+                    </NavLink>
+                </div>
+            </AuthorizeView>
+        </div>
+    </div>
+</div>
+
+@code {
+    private bool collapseNavMenu = true;
+
+    private string? NavMenuCssClass => collapseNavMenu ? "collapse" : null;
+
+    private void ToggleNavMenu()
+    {
+        collapseNavMenu = !collapseNavMenu;
+    }
+}
+
+<style>
+    /* Navigation Header */
+    .nav-header {
+        background: linear-gradient(145deg, #2c3e50 0%, #34495e 100%);
+        padding: 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .nav-brand {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .brand-icon {
+        width: 48px;
+        height: 48px;
+        background: linear-gradient(135deg, #007bff 0%, #00d4ff 100%);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.5rem;
+        box-shadow: 0 4px 12px rgba(0, 123, 255, 0.3);
+    }
+
+    .brand-info h4 {
+        color: white;
+        font-size: 1.1rem;
+        font-weight: 600;
+        margin: 0;
+        line-height: 1.3;
+    }
+
+    .brand-info p {
+        color: rgba(255, 255, 255, 0.7);
+        font-size: 0.85rem;
+        margin: 0.25rem 0 0 0;
+        line-height: 1.2;
+    }
+
+    .nav-toggle {
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+        color: rgba(255, 255, 255, 0.8);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s ease;
+    }
+
+        .nav-toggle:hover {
+            background: rgba(255, 255, 255, 0.12);
+            color: white;
+            transform: rotate(-180deg);
+        }
+
+    /* Navigation Content */
+    .nav-content {
+        background: linear-gradient(135deg, #f5f7f5 0%, #c3cfe5 100%);
+        height: calc(100vh - 86px);
+        overflow-y: auto;
+        border-right: 1px solid #e9ecef;
+    }
+
+    .nav-wrapper {
+        padding: 1.5rem 0;
+    }
+
+    /* Navigation Groups */
+    .nav-group {
+        margin-bottom: 2rem;
+        padding: 0 1.5rem;
+    }
+
+    .nav-group-header {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        color: #64748b;
+        font-size: 0.8rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 1rem;
+        padding: 0.5rem 0;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+        .nav-group-header i {
+            font-size: 0.9rem;
+            opacity: 0.7;
+        }
+
+    /* Main Navigation Item */
+    .nav-item-main {
+        margin-bottom: 1.5rem;
+    }
+
+    .nav-main-link {
+        display: flex;
+        align-items: center;
+        padding: 1rem 1.25rem;
+        background: white;
+        border-radius: 12px;
+        color: #2c3e50;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        position: relative;
+    }
+
+        .nav-main-link:hover {
+            border-color: #007bff;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 123, 255, 0.1);
+        }
+
+        .nav-main-link.active {
+            background: linear-gradient(135deg, #007bff 0%, #6610f2 100%);
+            color: white;
+            border: none;
+            box-shadow: 0 6px 20px rgba(0, 123, 255, 0.25);
+        }
+
+            .nav-main-link.active .nav-main-icon {
+                background: rgba(255, 255, 255, 0.2);
+            }
+
+    .nav-main-icon {
+        width: 44px;
+        height: 44px;
+        background: rgba(0, 123, 255, 0.1);
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 1rem;
+        color: #007bff;
+        font-size: 1.2rem;
+        transition: all 0.3s ease;
+    }
+
+    .nav-main-link.active .nav-main-icon {
+        color: white;
+    }
+
+    .nav-main-text {
+        font-size: 1.1rem;
+        font-weight: 600;
+        flex: 1;
+    }
+
+    .nav-status {
+        width: 8px;
+        height: 8px;
+        background: #28a745;
+        border-radius: 50%;
+        margin-left: 0.5rem;
+    }
+
+    /* Regular Navigation Items */
+    .nav-item {
+        margin-bottom: 0.5rem;
+    }
+
+    .nav-link {
+        display: flex;
+        align-items: center;
+        padding: 0.9rem 1rem;
+        background: white;
+        border-radius: 10px;
+        color: #475569;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        border: 1px solid #e2e8f0;
+        position: relative;
+    }
+
+        .nav-link:hover {
+            background: #f1f5f9;
+            border-color: #cbd5e1;
+            color: #1e293b;
+            transform: translateX(3px);
+        }
+
+        .nav-link.active {
+            background: white;
+            border-left: 4px solid #007bff;
+            border-color: #e2e8f0;
+            box-shadow: 0 2px 8px rgba(0, 123, 255, 0.1);
+        }
+
+            .nav-link.active .nav-icon {
+                color: #007bff;
+                background: rgba(0, 123, 255, 0.1);
+            }
+
+    .nav-icon {
+        width: 36px;
+        height: 36px;
+        background: #f1f5f9;
+        border-radius: 9px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 0.875rem;
+        color: #64748b;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        flex-shrink: 0;
+    }
+
+    .nav-text {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+    }
+
+        .nav-text span {
+            font-weight: 600;
+            font-size: 0.95rem;
+            line-height: 1.3;
+        }
+
+        .nav-text small {
+            color: #94a3b8;
+            font-size: 0.8rem;
+            margin-top: 2px;
+            line-height: 1.2;
+        }
+
+    /* Navigation Tags */
+    .nav-tag {
+        font-size: 0.7rem;
+        padding: 0.2rem 0.6rem;
+        border-radius: 6px;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        margin-left: 0.5rem;
+    }
+
+    .tag-admin {
+        background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+        color: white;
+    }
+
+    .tag-emp {
+        background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+        color: white;
+    }
+
+    .tag-dept {
+        background: linear-gradient(135deg, #ffc107 0%, #fd7e14 100%);
+        color: #212529;
+    }
+
+    .tag-team {
+        background: linear-gradient(135deg, #17a2b8 0%, #138496 100%);
+        color: white;
+    }
+
+    /* Navigation Arrow */
+    .nav-arrow {
+        color: #cbd5e1;
+        font-size: 0.8rem;
+        margin-left: 0.5rem;
+    }
+
+    /* Scrollbar Styling */
+    .nav-content::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    .nav-content::-webkit-scrollbar-track {
+        background: #f1f1f1;
+        border-radius: 3px;
+    }
+
+    .nav-content::-webkit-scrollbar-thumb {
+        background: #c1c1c1;
+        border-radius: 3px;
+    }
+
+        .nav-content::-webkit-scrollbar-thumb:hover {
+            background: #a8a8a8;
+        }
+
+    /* Responsive Design */
+    @@media (max-width: 768px) {
+        .nav-header {
+            padding: 1rem;
+        }
+
+        .brand-icon {
+            width: 40px;
+            height: 40px;
+            font-size: 1.25rem;
+        }
+
+        .brand-info h4 {
+            font-size: 1rem;
+        }
+
+        .brand-info p {
+            display: none;
+        }
+
+        .nav-text small {
+            display: none;
+        }
+
+        .nav-group {
+            padding: 0 1rem;
+        }
+
+        .nav-link, .nav-main-link {
+            padding: 0.75rem;
+        }
+    }
+
+    /* Animation */
+    @@keyframes fadeSlide {
+        from {
+            opacity: 0;
+            transform: translateY(5px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .nav-item {
+        animation: fadeSlide 0.3s ease forwards;
+        animation-delay: calc(var(--item-index, 0) * 0.05s);
+        opacity: 0;
+    }
+
+    .nav-item-main {
+        animation: fadeSlide 0.4s ease forwards;
+    }
+</style>
